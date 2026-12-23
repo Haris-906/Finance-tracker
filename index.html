@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FinTrack Pro</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand">
+        <i class="fa-solid fa-layer-group"></i>
+        <div>
+          <b>FinTrack Pro</b><small class="muted">Enterprise Finance</small>
+        </div>
+      </div>
+      <nav>
+        <button class="nav active" id="navDashboard">
+          <i class="fa-solid fa-border-all"></i>Dashboard
+        </button>
+        <button class="nav" id="navSettings">
+          <i class="fa-solid fa-gear"></i>Settings
+        </button>
+      </nav>
+      <button class="btn" id="addBtn">
+        <i class="fa-solid fa-plus"></i>Add Transaction
+      </button>
+    </aside>
+
+    <div class="main">
+      <div class="topbar">
+        <span id="userName">Haris</span
+        ><button class="logout" id="logoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+
+      <main class="view" id="dashboardView">
+        <header>
+          <h1>Financial Overview</h1>
+          <p class="muted">Real-time tracking application</p>
+        </header>
+        <section class="stats">
+          <div class="card">
+            <span class="icon"
+              ><i class="fa-solid fa-building-columns"></i
+            ></span>
+            <p class="muted">Current Balance</p>
+            <strong id="balance" class="">$0.00</strong>
+          </div>
+          <div class="card">
+            <span class="icon green"
+              ><i class="fa-solid fa-arrow-trend-up"></i
+            ></span>
+            <p class="muted">Total Income</p>
+            <strong id="totalIncome" class="income">$0.00</strong>
+          </div>
+          <div class="card">
+            <span class="icon red"
+              ><i class="fa-solid fa-arrow-trend-down"></i
+            ></span>
+            <p class="muted">Total Expense</p>
+            <strong id="totalExpense" class="expense">$0.00</strong>
+          </div>
+          <div class="card">
+            <span class="icon"><i class="fa-solid fa-piggy-bank"></i></span>
+            <p class="muted">Total Transactions</p>
+            <strong id="count" class="">0</strong>
+          </div>
+        </section>
+
+        <div class="grid">
+          <div class="left">
+            <section class="card">
+              <h2>Cash Flow Analysis</h2>
+              <div class="chart"><canvas id="cashFlowChart"></canvas></div>
+            </section>
+            <section class="card">
+              <h2>All Transactions</h2>
+              <div class="filters">
+                <div class="search">
+                  <i class="fa-solid fa-magnifying-glass"></i
+                  ><input
+                    id="searchInput"
+                    placeholder="Search transactions..."
+                  />
+                </div>
+                <select id="typeFilter">
+                  <option value="all">All Types</option>
+                  <option value="income">Income Only</option>
+                  <option value="expense">Expense Only</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Description</th>
+                      <th>Category</th>
+                      <th>Amount</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="transactionList">
+                    <!-- Sample row: delete it when your JS renders rows -->
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+          <section class="card">
+            <h2>Preferences</h2>
+            <div class="row">
+              <label for="darkToggle">Dark Mode</label
+              ><input type="checkbox" class="switch" id="darkToggle" />
+            </div>
+            <button class="btn full reset" id="resetBtn">
+              <i class="fa-solid fa-trash"></i>Reset All Data
+            </button>
+          </section>
+        </div>
+      </main>
+
+      <main class="view" id="settingsView" hidden>
+        <header>
+          <h1>Settings</h1>
+          <p class="muted">Manage your account profile and app formatting.</p>
+        </header>
+        <form class="card settings" id="settingsForm">
+          <h2>Profile Details</h2>
+          <div class="two">
+            <div>
+              <label for="fullName">Full Name</label
+              ><input id="fullName" value="Haris" />
+            </div>
+            <div>
+              <label for="currency">Primary Currency</label
+              ><select id="currency">
+                <option value="$">USD ($)</option>
+                <option value="€">EUR (€)</option>
+                <option value="£">GBP (£)</option>
+                <option value="₹">INR (₹)</option>
+                <option value="¥">JPY (¥)</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn">Save Changes</button>
+        </form>
+      </main>
+    </div>
+
+    <div class="overlay" id="modal" hidden>
+      <form class="card modal" id="transactionForm">
+        <div class="modal-head">
+          <h2 id="modalTitle">Add Transaction</h2>
+          <button type="button" id="closeModal" aria-label="Close">
+            &times;
+          </button>
+        </div>
+        <div class="field">
+          <label for="type">Type</label
+          ><select id="type">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="description">Description</label
+          ><input
+            id="description"
+            placeholder="e.g. Amazon, Salary, Coffee"
+            required
+          />
+        </div>
+        <div class="two">
+          <div>
+            <label for="amount">Amount</label
+            ><input type="number" id="amount" min="0" step="0.01" required />
+          </div>
+          <div>
+            <label for="date">Date</label>
+            <input type="date" id="date" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="category">Category</label
+          ><select id="category" required>
+            <option value="">Select a category</option>
+            <option>Food &amp; Dining</option>
+            <option>Shopping</option>
+            <option>Recharge &amp; Bills</option>
+            <option>Petrol &amp; Auto</option>
+            <option>Utilities</option>
+            <option>Salary</option>
+            <option>Entertainment</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <button class="btn full">Save Transaction</button>
+      </form>
+    </div>
+  </body>
+</html>
